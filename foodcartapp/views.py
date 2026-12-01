@@ -71,7 +71,7 @@ class OrderSerializer(serializers.ModelSerializer):
     phonenumber = PhoneNumberField(
         error_messages={'invalid': 'Введен некорректный номер телефона.'}
     )
-    products = OrderItemSerializer(many=True, allow_empty=False)
+    products = OrderItemSerializer(many=True, allow_empty=False, write_only=True)
 
     class Meta:
         model = Order
@@ -96,6 +96,7 @@ def register_order(request):
     serializer = OrderSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
 
-    serializer.save()
+    order = serializer.save()
 
-    return Response({}, status=status.HTTP_200_OK)
+    serialized_order = OrderSerializer(order).data
+    return Response(serialized_order, status=status.HTTP_200_OK)
