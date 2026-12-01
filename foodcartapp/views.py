@@ -1,11 +1,12 @@
+from django.db import transaction
 from django.http import JsonResponse
 from django.templatetags.static import static
+from phonenumber_field.serializerfields import PhoneNumberField
+from rest_framework import serializers, status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from rest_framework import status
-from phonenumber_field.phonenumber import to_python
 
-from .models import Product, Order, OrderItem
+from .models import Order, OrderItem, Product
 
 
 def banners_list_api(request):
@@ -60,73 +61,41 @@ def product_list_api(request):
     })
 
 
+class OrderItemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OrderItem
+        fields = ['product', 'quantity']
+
+
+class OrderSerializer(serializers.ModelSerializer):
+    phonenumber = PhoneNumberField(
+        error_messages={'invalid': 'Введен некорректный номер телефона.'}
+    )
+    products = OrderItemSerializer(many=True, allow_empty=False)
+
+    class Meta:
+        model = Order
+        fields = ['id', 'firstname', 'lastname', 'phonenumber', 'address', 'products']
+
+    def create(self, validated_data):
+        products_data = validated_data.pop('products')
+
+        with transaction.atomic():
+            order = Order.objects.create(**validated_data)
+
+            order_items = [
+                OrderItem(order=order, **product_item)
+                for product_item in products_data
+            ]
+            OrderItem.objects.bulk_create(order_items)
+
+        return order
+
 @api_view(['POST'])
 def register_order(request):
-    order_data = request.data    
-    errors = {}
+    serializer = OrderSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
 
-    fields = ['firstname', 'lastname', 'address', 'phonenumber']
-    
-    for field in fields:
-        if field not in order_data:
-            errors[field] = 'Обязательное поле.'
-            continue
-            
-        value = order_data[field]
-        
-        if value is None or value == '':
-            errors[field] = 'Это поле не может быть пустым.'
-            continue
-            
-        if not isinstance(value, str):
-            errors[field] = 'Not a valid string.'
-            continue
+    serializer.save()
 
-        if field == 'phonenumber':
-            phone = to_python(value)
-            if not phone or not phone.is_valid():
-                errors['phonenumber'] = 'Введен некорректный номер телефона.'
-
-    if 'products' not in order_data:
-        errors['products'] = 'Обязательное поле.'
-    else:
-        products = order_data['products']
-        if products is None:
-            errors['products'] = 'Это поле не может быть пустым.'
-        elif not isinstance(products, list):
-            errors['products'] = f'Ожидался list со значениями, но был получен "{type(products).__name__}".'
-        elif not products:
-            errors['products'] = 'Этот список не может быть пустым.'
-        else:
-            for item in products:
-                if not isinstance(item, dict) or 'product' not in item:
-                    errors['products'] = 'Некорректная структура элемента списка.'
-                    break
-                
-                product_id = item['product']
-                try:
-                    Product.objects.get(id=product_id)
-                except Product.DoesNotExist:
-                    errors['products'] = f'Недопустимый первичный ключ "{product_id}"'
-                    break
-
-    if errors:
-        return Response(errors, status=status.HTTP_400_BAD_REQUEST)
-    
-    order = Order.objects.create(
-        firstname=order_data['firstname'],
-        lastname=order_data['lastname'],
-        phonenumber=order_data['phonenumber'],
-        address=order_data['address']
-    )
-
-    for item in order_data['products']:
-        product = Product.objects.get(id=item['product'])
-            
-        OrderItem.objects.create(
-            order=order,
-            product=product,
-            quantity=item['quantity']
-        )
-        
-    return JsonResponse({}, status=200)
+    return Response({}, status=status.HTTP_200_OK)
