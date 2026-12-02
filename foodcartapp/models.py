@@ -1,5 +1,6 @@
-from django.db import models
 from django.core.validators import MinValueValidator
+from django.db import models
+from django.db.models import F, Sum
 from phonenumber_field.modelfields import PhoneNumberField
 
 
@@ -124,6 +125,15 @@ class RestaurantMenuItem(models.Model):
         return f"{self.restaurant.name} - {self.product.name}"
 
 
+class OrderQuerySet(models.QuerySet):
+    def with_total_cost(self):
+        return self.annotate(
+            total_cost=Sum(
+                F('items__quantity') * F('items__product__price')
+            )
+        )
+
+
 class Order(models.Model):
 
     firstname = models.CharField("Имя", max_length=50)
@@ -131,6 +141,7 @@ class Order(models.Model):
     phonenumber = PhoneNumberField("Номер телефона", max_length=20, region="RU", db_index=True)
     address = models.CharField("Адрес доставки", max_length=100)
     created_at = models.DateTimeField("Дата создания", auto_now_add=True, db_index=True)
+    objects = OrderQuerySet.as_manager()
 
 
     class Meta:
