@@ -129,7 +129,7 @@ class OrderQuerySet(models.QuerySet):
     def with_total_cost(self):
         return self.annotate(
             total_cost=Sum(
-                F('items__quantity') * F('items__product__price')
+                F('items__quantity') * F('items__price')
             )
         )
 
@@ -169,6 +169,12 @@ class OrderItem(models.Model):
     quantity = models.PositiveIntegerField(
         "Количество",
         default=1
+    )
+    price = models.DecimalField(
+        "Цена",
+        max_digits=8,
+        decimal_places=2,
+        validators=[MinValueValidator(0)],
     )
 
     class Meta:

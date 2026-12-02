@@ -84,7 +84,11 @@ class OrderSerializer(serializers.ModelSerializer):
             order = Order.objects.create(**validated_data)
 
             order_items = [
-                OrderItem(order=order, **product_item)
+                OrderItem(
+                    order=order,
+                    price=product_item['product'].price,
+                    **product_item,
+                )
                 for product_item in products_data
             ]
             OrderItem.objects.bulk_create(order_items)
