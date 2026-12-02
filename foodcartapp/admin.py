@@ -123,7 +123,8 @@ class OrderAdmin(admin.ModelAdmin):
         'lastname',
         'phonenumber',
         'address',
-        'created_at'
+        'status',
+        'created_at',
     ]
     list_display_links = [
         'id',

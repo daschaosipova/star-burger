@@ -135,12 +135,25 @@ class OrderQuerySet(models.QuerySet):
 
 
 class Order(models.Model):
-
+    
+    class Status(models.TextChoices):
+        NEW = 'new', 'Новый'
+        RESTAURANT = 'restaurant', 'Передан в ресторан'
+        COURIER = 'courier', 'Передан курьеру'
+        COMPLETED = 'completed', 'Выполнен'
+    
     firstname = models.CharField("Имя", max_length=50)
     lastname = models.CharField("Фамилия", max_length=50)
     phonenumber = PhoneNumberField("Номер телефона", max_length=20, region="RU", db_index=True)
     address = models.CharField("Адрес доставки", max_length=100)
     created_at = models.DateTimeField("Дата создания", auto_now_add=True, db_index=True)
+    status = models.CharField(
+        "Статус",
+        max_length=20,
+        choices=Status.choices,
+        default=Status.NEW,
+        db_index=True,
+    )
     objects = OrderQuerySet.as_manager()
 
 
