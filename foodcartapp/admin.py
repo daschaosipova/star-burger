@@ -125,9 +125,14 @@ class OrderAdmin(admin.ModelAdmin):
         'address',
         'status',
         'created_at',
+        'called_at',
+        'delivered_at',
     ]
     list_display_links = [
         'id',
+    ]
+    readonly_fields = [
+        'created_at',
     ]
     search_fields = [
         'firstname',

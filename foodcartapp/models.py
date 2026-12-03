@@ -144,10 +144,31 @@ class Order(models.Model):
     
     firstname = models.CharField("Имя", max_length=50)
     lastname = models.CharField("Фамилия", max_length=50)
-    phonenumber = PhoneNumberField("Номер телефона", max_length=20, region="RU", db_index=True)
+    phonenumber = PhoneNumberField(
+        "Номер телефона",
+        max_length=20,
+        region="RU",
+        db_index=True,
+    )
     address = models.CharField("Адрес доставки", max_length=100)
     comment = models.TextField("Комментарий",blank=True,default='')
-    created_at = models.DateTimeField("Дата создания", auto_now_add=True, db_index=True)
+    created_at = models.DateTimeField(
+        "Дата создания",
+        auto_now_add=True,
+        db_index=True,
+    )
+    called_at = models.DateTimeField(
+        "Дата звонка",
+        null=True,
+        blank=True,
+        db_index=True,
+    )
+    delivered_at = models.DateTimeField(
+        "Дата доставки",
+        null=True,
+        blank=True,
+        db_index=True,
+    )
     status = models.CharField(
         "Статус",
         max_length=20,
