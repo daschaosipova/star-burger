@@ -1,4 +1,5 @@
 from django import forms
+from django.db.models import Case, IntegerField, Value, When
 from django.shortcuts import redirect, render
 from django.views import View
 from django.urls import reverse_lazy
@@ -9,6 +10,7 @@ from django.contrib.auth import views as auth_views
 
 
 from foodcartapp.models import Order, Product, Restaurant
+from foodcartapp.utils import get_menu_index, get_suitable_restaurant_ids
 
 
 class Login(forms.Form):
@@ -92,8 +94,39 @@ def view_restaurants(request):
 
 @user_passes_test(is_manager, login_url='restaurateur:login')
 def view_orders(request):
-    orders = Order.objects.with_total_cost().exclude(
-        status=Order.Status.COMPLETED)
+    orders = (
+        Order.objects
+        .with_total_cost()
+        .exclude(status=Order.Status.COMPLETED)
+        .select_related('restaurant')
+        .prefetch_related('items')
+        .annotate(
+            status_order=Case(
+                When(status=Order.Status.NEW, then=Value(0)),
+                When(status=Order.Status.RESTAURANT, then=Value(1)),
+                When(status=Order.Status.COURIER, then=Value(2)),
+                When(status=Order.Status.COMPLETED, then=Value(3)),
+                default=Value(4),
+                output_field=IntegerField(),
+            )
+        )
+        .order_by('status_order', '-created_at')
+    )
+
+    menu_index = get_menu_index()
+
+    orders = list(orders)
+    for order in orders:
+        suitable_ids = get_suitable_restaurant_ids(
+            order.items.all(),
+            menu_index,
+        )
+        restaurant_names = menu_index[1]
+        order.suitable_restaurants = [
+            restaurant_names[restaurant_id]
+            for restaurant_id in suitable_ids
+        ]
+
     return render(request, template_name='order_items.html', context={
         'order_items': orders,
     })

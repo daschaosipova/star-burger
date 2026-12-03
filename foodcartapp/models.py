@@ -137,8 +137,8 @@ class OrderQuerySet(models.QuerySet):
 class Order(models.Model):
     
     class Status(models.TextChoices):
-        NEW = 'new', 'Новый'
-        RESTAURANT = 'restaurant', 'Передан в ресторан'
+        NEW = 'new', 'Необработанный'
+        RESTAURANT = 'restaurant', 'Готовится'
         COURIER = 'courier', 'Передан курьеру'
         COMPLETED = 'completed', 'Выполнен'
     
@@ -179,6 +179,14 @@ class Order(models.Model):
         choices=Status.choices,
         default=Status.NEW,
         db_index=True,
+    )
+    restaurant = models.ForeignKey(
+        Restaurant,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='orders',
+        verbose_name='ресторан',
     )
     payment_method = models.CharField(
         "Способ оплаты",

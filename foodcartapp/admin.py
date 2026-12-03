@@ -4,6 +4,8 @@ from django.templatetags.static import static
 from django.utils.html import format_html
 from django.utils.http import url_has_allowed_host_and_scheme
 
+from foodcartapp.utils import get_menu_index, get_suitable_restaurant_ids
+
 from .models import Product
 from .models import ProductCategory
 from .models import Restaurant
@@ -146,6 +148,32 @@ class OrderAdmin(admin.ModelAdmin):
         OrderItemInline,
     ]
 
+    def save_model(self, request, obj, form, change):
+        if obj.restaurant_id and obj.status == Order.Status.NEW:
+            obj.status = Order.Status.RESTAURANT
+
+        super().save_model(request, obj, form, change)
+
+    def get_object(self, request, object_id, from_field=None):
+        order = super().get_object(request, object_id, from_field)
+        request.current_order = order
+        return order
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == 'restaurant':
+            order = getattr(request, 'current_order', None)
+
+            if order and order.pk:
+                suitable_ids = get_suitable_restaurant_ids(
+                    order.items.all(),
+                    get_menu_index(),
+                )
+                kwargs['queryset'] = Restaurant.objects.filter(
+                    id__in=suitable_ids
+                )
+
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+    
     def response_change(self, request, obj):
         next_url = request.GET.get('next')
 
