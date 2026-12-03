@@ -142,6 +142,10 @@ class Order(models.Model):
         COURIER = 'courier', 'Передан курьеру'
         COMPLETED = 'completed', 'Выполнен'
     
+    class Payment(models.TextChoices):
+        ELECTRONIC = 'electronic', 'Электронно'
+        CASH = 'cash', 'Наличностью'
+    
     firstname = models.CharField("Имя", max_length=50)
     lastname = models.CharField("Фамилия", max_length=50)
     phonenumber = PhoneNumberField(
@@ -174,6 +178,13 @@ class Order(models.Model):
         max_length=20,
         choices=Status.choices,
         default=Status.NEW,
+        db_index=True,
+    )
+    payment_method = models.CharField(
+        "Способ оплаты",
+        max_length=20,
+        choices=Payment.choices,
+        default=Payment.ELECTRONIC,
         db_index=True,
     )
     objects = OrderQuerySet.as_manager()
