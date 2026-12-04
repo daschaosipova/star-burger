@@ -5,5 +5,5 @@ from .models import Place
 
 @admin.register(Place)
 class PlaceAdmin(admin.ModelAdmin):
-    list_display = ['address', 'lat', 'lon', 'requested_at']
-    search_fields = ['address']
+    list_display = ["address", "lat", "lon", "requested_at"]
+    search_fields = ["address"]

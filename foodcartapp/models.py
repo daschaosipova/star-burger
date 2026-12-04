@@ -5,24 +5,21 @@ from phonenumber_field.modelfields import PhoneNumberField
 
 
 class Restaurant(models.Model):
-    name = models.CharField(
-        'название',
-        max_length=50
-    )
+    name = models.CharField("название", max_length=50)
     address = models.CharField(
-        'адрес',
+        "адрес",
         max_length=100,
         blank=True,
     )
     contact_phone = models.CharField(
-        'контактный телефон',
+        "контактный телефон",
         max_length=50,
         blank=True,
     )
 
     class Meta:
-        verbose_name = 'ресторан'
-        verbose_name_plural = 'рестораны'
+        verbose_name = "ресторан"
+        verbose_name_plural = "рестораны"
 
     def __str__(self):
         return self.name
@@ -30,57 +27,44 @@ class Restaurant(models.Model):
 
 class ProductQuerySet(models.QuerySet):
     def available(self):
-        products = (
-            RestaurantMenuItem.objects
-            .filter(availability=True)
-            .values_list('product')
+        products = RestaurantMenuItem.objects.filter(availability=True).values_list(
+            "product"
         )
         return self.filter(pk__in=products)
 
 
 class ProductCategory(models.Model):
-    name = models.CharField(
-        'название',
-        max_length=50
-    )
+    name = models.CharField("название", max_length=50)
 
     class Meta:
-        verbose_name = 'категория'
-        verbose_name_plural = 'категории'
+        verbose_name = "категория"
+        verbose_name_plural = "категории"
 
     def __str__(self):
         return self.name
 
 
 class Product(models.Model):
-    name = models.CharField(
-        'название',
-        max_length=50
-    )
+    name = models.CharField("название", max_length=50)
     category = models.ForeignKey(
         ProductCategory,
-        verbose_name='категория',
-        related_name='products',
+        verbose_name="категория",
+        related_name="products",
         null=True,
         blank=True,
         on_delete=models.SET_NULL,
     )
     price = models.DecimalField(
-        'цена',
-        max_digits=8,
-        decimal_places=2,
-        validators=[MinValueValidator(0)]
+        "цена", max_digits=8, decimal_places=2, validators=[MinValueValidator(0)]
     )
-    image = models.ImageField(
-        'картинка'
-    )
+    image = models.ImageField("картинка")
     special_status = models.BooleanField(
-        'спец.предложение',
+        "спец.предложение",
         default=False,
         db_index=True,
     )
     description = models.TextField(
-        'описание',
+        "описание",
         max_length=200,
         blank=True,
     )
@@ -88,8 +72,8 @@ class Product(models.Model):
     objects = ProductQuerySet.as_manager()
 
     class Meta:
-        verbose_name = 'товар'
-        verbose_name_plural = 'товары'
+        verbose_name = "товар"
+        verbose_name_plural = "товары"
 
     def __str__(self):
         return self.name
@@ -98,28 +82,22 @@ class Product(models.Model):
 class RestaurantMenuItem(models.Model):
     restaurant = models.ForeignKey(
         Restaurant,
-        related_name='menu_items',
+        related_name="menu_items",
         verbose_name="ресторан",
         on_delete=models.CASCADE,
     )
     product = models.ForeignKey(
         Product,
         on_delete=models.CASCADE,
-        related_name='menu_items',
-        verbose_name='продукт',
+        related_name="menu_items",
+        verbose_name="продукт",
     )
-    availability = models.BooleanField(
-        'в продаже',
-        default=True,
-        db_index=True
-    )
+    availability = models.BooleanField("в продаже", default=True, db_index=True)
 
     class Meta:
-        verbose_name = 'пункт меню ресторана'
-        verbose_name_plural = 'пункты меню ресторана'
-        unique_together = [
-            ['restaurant', 'product']
-        ]
+        verbose_name = "пункт меню ресторана"
+        verbose_name_plural = "пункты меню ресторана"
+        unique_together = [["restaurant", "product"]]
 
     def __str__(self):
         return f"{self.restaurant.name} - {self.product.name}"
@@ -127,25 +105,21 @@ class RestaurantMenuItem(models.Model):
 
 class OrderQuerySet(models.QuerySet):
     def with_total_cost(self):
-        return self.annotate(
-            total_cost=Sum(
-                F('items__quantity') * F('items__price')
-            )
-        )
+        return self.annotate(total_cost=Sum(F("items__quantity") * F("items__price")))
 
 
 class Order(models.Model):
-    
+
     class Status(models.TextChoices):
-        NEW = 'new', 'Необработанный'
-        RESTAURANT = 'restaurant', 'Готовится'
-        COURIER = 'courier', 'Передан курьеру'
-        COMPLETED = 'completed', 'Выполнен'
-    
+        NEW = "new", "Необработанный"
+        RESTAURANT = "restaurant", "Готовится"
+        COURIER = "courier", "Передан курьеру"
+        COMPLETED = "completed", "Выполнен"
+
     class Payment(models.TextChoices):
-        ELECTRONIC = 'electronic', 'Электронно'
-        CASH = 'cash', 'Наличностью'
-    
+        ELECTRONIC = "electronic", "Электронно"
+        CASH = "cash", "Наличностью"
+
     firstname = models.CharField("Имя", max_length=50)
     lastname = models.CharField("Фамилия", max_length=50)
     phonenumber = PhoneNumberField(
@@ -155,7 +129,7 @@ class Order(models.Model):
         db_index=True,
     )
     address = models.CharField("Адрес доставки", max_length=100)
-    comment = models.TextField("Комментарий",blank=True,default='')
+    comment = models.TextField("Комментарий", blank=True, default="")
     created_at = models.DateTimeField(
         "Дата создания",
         auto_now_add=True,
@@ -185,8 +159,8 @@ class Order(models.Model):
         null=True,
         blank=True,
         on_delete=models.SET_NULL,
-        related_name='orders',
-        verbose_name='ресторан',
+        related_name="orders",
+        verbose_name="ресторан",
     )
     payment_method = models.CharField(
         "Способ оплаты",
@@ -196,7 +170,6 @@ class Order(models.Model):
         db_index=True,
     )
     objects = OrderQuerySet.as_manager()
-
 
     class Meta:
         verbose_name = "заказ"
@@ -209,21 +182,15 @@ class Order(models.Model):
 
 class OrderItem(models.Model):
     order = models.ForeignKey(
-        Order,
-        on_delete=models.CASCADE,
-        related_name="items",
-        verbose_name="Заказ"
+        Order, on_delete=models.CASCADE, related_name="items", verbose_name="Заказ"
     )
     product = models.ForeignKey(
         Product,
         on_delete=models.PROTECT,
         related_name="order_items",
-        verbose_name="Товар"
+        verbose_name="Товар",
     )
-    quantity = models.PositiveIntegerField(
-        "Количество",
-        default=1
-    )
+    quantity = models.PositiveIntegerField("Количество", default=1)
     price = models.DecimalField(
         "Цена",
         max_digits=8,
