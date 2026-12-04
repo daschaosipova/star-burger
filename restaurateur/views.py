@@ -3,6 +3,7 @@ from django.db.models import Case, IntegerField, Value, When
 from django.shortcuts import redirect, render
 from django.views import View
 from django.urls import reverse_lazy
+from django.conf import settings
 from django.contrib.auth.decorators import user_passes_test
 
 from django.contrib.auth import authenticate, login
@@ -10,7 +11,12 @@ from django.contrib.auth import views as auth_views
 
 
 from foodcartapp.models import Order, Product, Restaurant
-from foodcartapp.utils import get_menu_index, get_suitable_restaurant_ids
+from foodcartapp.utils import (
+    fetch_coordinates,
+    get_distance_km,
+    get_menu_index,
+    get_suitable_restaurant_ids,
+)
 
 
 class Login(forms.Form):
@@ -113,19 +119,51 @@ def view_orders(request):
         .order_by('status_order', '-created_at')
     )
 
-    menu_index = get_menu_index()
+    restaurants_by_product, restaurants = get_menu_index()
 
     orders = list(orders)
+
+    addresses = {order.address for order in orders}
+    for restaurant in restaurants.values():
+        addresses.add(restaurant['address'])
+
+    apikey = settings.YANDEX_GEOCODER_API_KEY
+    coordinates_by_address = {
+        address: fetch_coordinates(apikey, address) if address else None
+        for address in addresses
+    }
+
     for order in orders:
+        order_coordinates = coordinates_by_address.get(order.address)
+
+        if order.restaurant_id:
+            order.restaurant_distance = get_distance_km(
+                order_coordinates,
+                coordinates_by_address.get(order.restaurant.address),
+            )
+            continue
+
         suitable_ids = get_suitable_restaurant_ids(
             order.items.all(),
-            menu_index,
+            (restaurants_by_product, restaurants),
         )
-        restaurant_names = menu_index[1]
-        order.suitable_restaurants = [
-            restaurant_names[restaurant_id]
-            for restaurant_id in suitable_ids
-        ]
+
+        suitable_restaurants = []
+        for restaurant_id in suitable_ids:
+            restaurant = restaurants[restaurant_id]
+            restaurant_distance = get_distance_km(
+                order_coordinates,
+                coordinates_by_address.get(restaurant['address']),
+            )
+            suitable_restaurants.append({
+                'name': restaurant['name'],
+                'distance': restaurant_distance,
+            })
+
+        suitable_restaurants.sort(
+            key=lambda restaurant: (restaurant['distance'] is None, restaurant['distance']),
+        )
+        order.suitable_restaurants = suitable_restaurants
 
     return render(request, template_name='order_items.html', context={
         'order_items': orders,

@@ -38,12 +38,24 @@
         <td>
           {% if item.restaurant %}
             Готовит {{ item.restaurant.name }}
+            {% if item.restaurant_distance %}
+              — {{ item.restaurant_distance }} км
+            {% else %}
+              — Координаты не определены
+            {% endif %}
           {% else %}
             <details>
               <summary>Может быть приготовлен ресторанами:</summary>
               <ul>
-                {% for restaurant_name in item.suitable_restaurants %}
-                  <li>{{ restaurant_name }}</li>
+                {% for restaurant in item.suitable_restaurants %}
+                  <li>
+                    {{ restaurant.name }}
+                    {% if restaurant.distance %}
+                      — {{ restaurant.distance }} км
+                    {% else %}
+                      — Координаты не определены
+                    {% endif %}
+                  </li>
                 {% empty %}
                   <li>Нет ресторанов, которые могут приготовить заказ</li>
                 {% endfor %}
