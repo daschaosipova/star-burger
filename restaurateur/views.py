@@ -12,9 +12,9 @@ from django.contrib.auth import views as auth_views
 
 from foodcartapp.models import Order, Product, Restaurant
 from foodcartapp.utils import (
-    fetch_coordinates,
     get_distance_km,
     get_menu_index,
+    get_places_coordinates,
     get_suitable_restaurant_ids,
 )
 
@@ -127,11 +127,10 @@ def view_orders(request):
     for restaurant in restaurants.values():
         addresses.add(restaurant['address'])
 
-    apikey = settings.YANDEX_GEOCODER_API_KEY
-    coordinates_by_address = {
-        address: fetch_coordinates(apikey, address) if address else None
-        for address in addresses
-    }
+    coordinates_by_address = get_places_coordinates(
+        settings.YANDEX_GEOCODER_API_KEY,
+        addresses,
+    )
 
     for order in orders:
         order_coordinates = coordinates_by_address.get(order.address)
