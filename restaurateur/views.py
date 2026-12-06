@@ -1,4 +1,4 @@
-from django import forms
+﻿from django import forms
 from django.conf import settings
 from django.contrib.auth import authenticate, login
 from django.contrib.auth import views as auth_views
@@ -9,12 +9,8 @@ from django.urls import reverse_lazy
 from django.views import View
 
 from foodcartapp.models import Order, Product, Restaurant
-from foodcartapp.utils import (
-    get_distance_km,
-    get_menu_index,
-    get_places_coordinates,
-    get_suitable_restaurant_ids,
-)
+from foodcartapp.utils import get_menu_index, get_suitable_restaurant_ids
+from places.utils import get_distance_km, get_places_coordinates
 
 
 class Login(forms.Form):
