@@ -166,7 +166,8 @@ class Order(models.Model):
         "Способ оплаты",
         max_length=20,
         choices=Payment.choices,
-        default=Payment.ELECTRONIC,
+        null=True,
+        blank=False,
         db_index=True,
     )
     objects = OrderQuerySet.as_manager()

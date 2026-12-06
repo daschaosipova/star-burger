@@ -29,7 +29,7 @@
       <tr>
         <td>{{ item.id }}</td>
         <td>{{ item.get_status_display }}</td>
-        <td>{{ item.get_payment_method_display }}</td>
+        <td>{{ item.get_payment_method_display|default:"Ещё не указан" }}</td>
         <td>{{ item.total_cost|floatformat:2 }} руб.</td>
         <td>{{ item.firstname }} {{ item.lastname }}</td>
         <td>{{ item.phonenumber }}</td>
