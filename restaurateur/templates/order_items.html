@@ -43,6 +43,8 @@
             {% else %}
               — Координаты не определены
             {% endif %}
+          {% elif not item.address_found %}
+            Адрес не найден
           {% else %}
             <details>
               <summary>Может быть приготовлен ресторанами:</summary>

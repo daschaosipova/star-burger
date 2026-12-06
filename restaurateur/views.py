@@ -144,12 +144,17 @@ def view_orders(request):
 
     for order in orders:
         order_coordinates = coordinates_by_address.get(order.address)
+        order.address_found = bool(order_coordinates)
 
         if order.restaurant_id:
             order.restaurant_distance = get_distance_km(
                 order_coordinates,
                 coordinates_by_address.get(order.restaurant.address),
             )
+            continue
+
+        if not order.address_found:
+            order.suitable_restaurants = []
             continue
 
         suitable_ids = get_suitable_restaurant_ids(
