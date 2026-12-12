@@ -148,6 +148,8 @@ Parcel будет следить за файлами в каталоге `bundle
 - `SECRET_KEY` — секретный ключ проекта. Он отвечает за шифрование на сайте. Например, им зашифрованы все пароли на вашем сайте.
 - `ALLOWED_HOSTS` — [см. документацию Django](https://docs.djangoproject.com/en/5.2/ref/settings/#allowed-hosts)
 - `YANDEX_GEOCODER_API_KEY` — API-ключ [Яндекс Геокодера](https://developer.tech.yandex.ru/services/3). Нужен, чтобы считать расстояние от адреса доставки до ресторанов на странице менеджера.
+- `ROLLBAR_ACCESS_TOKEN` — токен для отправки ошибок в Rollbar.
+- `ROLLBAR_ENVIRONMENT` — название окружения. Поставьте `production`.
 
 ## Цели проекта
 
