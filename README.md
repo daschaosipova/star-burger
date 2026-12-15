@@ -54,13 +54,16 @@ python -m venv venv
 pip install -r requirements.txt
 ```
 
-Определите переменную окружения `SECRET_KEY`. Создать файл `.env` в каталоге `star_burger/` и положите туда такой код:
+[Установите PostgreSQL](https://postgresql.org) и создайте пустую базу данных (например, `star_burger`).
+
+Определите переменные окружения `SECRET_KEY` и `DATABASE_URL`. Создайте файл `.env` в каталоге `star_burger/` и положите туда такой код:
 ```sh
 SECRET_KEY=django-insecure-0if40nf4nf93n4
+DATABASE_URL=postgres://USER:PASSWORD@HOST:PORT/NAME
 ```
+*(Например: `postgres://postgres:ваш_пароль@localhost:5432/star_burger`)*.
 
-Создайте файл базы данных SQLite и отмигрируйте её следующей командой:
-
+Примените миграции к базе данных следующей командой:
 ```sh
 python manage.py migrate
 ```
@@ -150,6 +153,7 @@ Parcel будет следить за файлами в каталоге `bundle
 - `YANDEX_GEOCODER_API_KEY` — API-ключ [Яндекс Геокодера](https://developer.tech.yandex.ru/services/3). Нужен, чтобы считать расстояние от адреса доставки до ресторанов на странице менеджера.
 - `ROLLBAR_ACCESS_TOKEN` — токен для отправки ошибок в Rollbar.
 - `ROLLBAR_ENVIRONMENT` — название окружения. Поставьте `production`.
+- `DATABASE_URL` — адрес для подключения к базе данных PostgreSQL в формате `postgres://USER:PASSWORD@HOST:PORT/NAME`.
 
 ## Цели проекта
 
